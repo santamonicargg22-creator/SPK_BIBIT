@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPK-BIBIT | Alur Login, Penguji, Uji Tes & Peringkat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1b4332;
+            --primary-light: #2d6a4f;
+            --accent: #52b788;
+            --bg: #f4f7f5;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); min-height: 100vh; }
+
+        /* Halaman Login */
+        #login-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: linear-gradient(135deg, rgba(8, 28, 21, 0.88), rgba(27, 67, 50, 0.82)),
+                        url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1350&q=80') center/cover no-repeat;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+        }
+        .login-header { text-align: center; margin-bottom: 24px; }
+        .login-badge {
+            width: 52px; height: 52px; border-radius: 14px;
+            background: #d8f3dc; color: var(--primary);
+            display: grid; place-items: center; font-size: 24px; font-weight: 700;
+            margin: 0 auto 12px;
+        }
+        .login-header h1 { font-size: 22px; color: var(--primary); margin-bottom: 6px; }
+        .login-header p { font-size: 13px; color: var(--muted); }
+
+        /* Shell Aplikasi Setelah Login */
+        #app-shell { display: none; min-height: 100vh; }
+        #app-shell.visible { display: flex; }
+
+        .sidebar {
+            width: 265px;
+            background: linear-gradient(180deg, var(--primary) 0%, #081c15 100%);
+            color: white;
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 30px; }
+        .brand-icon {
+            width: 40px; height: 40px; background: var(--accent); border-radius: 10px;
+            display: grid; place-items: center; font-weight: 700; font-size: 20px; color: #081c15;
+        }
+        .brand h2 { font-size: 18px; }
+        .brand span { font-size: 11px; color: #b7e4c7; display: block; }
+
+        .nav-menu { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+        .nav-item {
+            padding: 12px 14px; border-radius: 10px; cursor: pointer;
+            font-size: 13.5px; font-weight: 500; transition: 0.2s; color: #d8f3dc;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.1); color: white; }
+        .nav-item.active { background: rgba(82, 183, 136, 0.24); color: white; border: 1px solid rgba(82, 183, 136, 0.45); }
+
+        .user-box {
+            background: rgba(255,255,255,0.08); padding: 14px; border-radius: 12px; font-size: 12px; color: #d8f3dc;
+        }
+        .btn-logout {
+            margin-top: 10px; width: 100%; padding: 8px; border: none; border-radius: 8px;
+            background: rgba(255,255,255,0.16); color: white; font-size: 12px; font-weight: 600; cursor: pointer;
+        }
+        .btn-logout:hover { background: rgba(255,255,255,0.25); }
+
+        /* Main & Slides */
+        .main { flex: 1; padding: 28px 36px; overflow-y: auto; }
+        .slide { display: none; animation: fadeIn 0.25s ease; }
+        .slide.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        .hero-banner {
+            border-radius: 18px; overflow: hidden; height: 185px; margin-bottom: 24px;
+            display: flex; align-items: center; padding: 28px; color: white;
+            background: linear-gradient(90deg, rgba(8, 28, 21, 0.9) 0%, rgba(27, 67, 50, 0.72) 60%, rgba(45, 106, 79, 0.35) 100%),
+                        url('https://images.unsplash.com/photo-1592982537447-6f2a6a0c7c18?auto=format&fit=crop&w=1350&q=80') center/cover no-repeat;
+        }
+        .hero-banner h1 { font-size: 24px; margin-bottom: 6px; }
+        .hero-banner p { font-size: 13.5px; color: #e5e7eb; }
+
+        .panel {
+            background: var(--card); border-radius: 16px; padding: 22px;
+            border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0,0,0,0.02); margin-bottom: 20px;
+        }
+        .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+        .panel h3 { font-size: 16px; color: var(--primary); }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; color: var(--text); }
+        .form-group input, .form-group select {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+            border-radius: 8px; font-size: 13.5px; outline: none;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: var(--primary-light); }
+
+        .btn-primary {
+            padding: 11px 18px; background: var(--primary-light); color: white;
+            border: none; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 13.5px;
+        }
+        .btn-primary:hover { background: var(--primary); }
+        .btn-full { width: 100%; }
+
+        .btn-secondary {
+            padding: 10px 16px; background: #e8f5e9; color: var(--primary);
+            border: 1px solid #b7e4c7; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 13px;
+        }
+
+        /* Grid & Cards */
+        .tester-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+        .tester-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+            padding: 16px; display: flex; align-items: center; gap: 14px;
+        }
+        .tester-card img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+        .tester-card h4 { font-size: 15px; color: var(--primary); margin-bottom: 3px; }
+        .tester-card p { font-size: 12px; color: var(--muted); }
+
+        .top-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 22px; }
+        .top-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+        }
+        .top-card img { width: 100%; height: 125px; object-fit: cover; }
+        .top-card-body { padding: 16px; }
+        .top-card-body span { font-size: 11.5px; font-weight: 700; color: var(--primary-light); }
+        .top-card-body h4 { font-size: 17px; color: var(--text); margin: 4px 0; }
+        .top-card-body p { font-size: 12.5px; color: var(--muted); }
+
+        .two-col { display: grid; grid-template-columns: 360px 1fr; gap: 22px; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { text-align: left; padding: 11px 12px; background: #f8faf9; color: var(--muted); border-bottom: 1px solid var(--border); }
+        td { padding: 11px 12px; border-bottom: 1px solid var(--border); }
+        .rank-badge { padding: 4px 10px; border-radius: 20px; font-weight: 700; font-size: 12px; }
+        .rank-1 { background: #d8f3dc; color: #1b4332; }
+        .rank-other { background: #f3f4f6; color: #4b5563; }
+
+        @media (max-width: 960px) {
+            #app-shell.visible { flex-direction: column; }
+            .sidebar { width: 100%; }
+            .tester-grid, .top-grid, .two-col { grid-template-columns: 1fr; }
+            .main { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. HALAMAN LOGIN AKUN -->
+    <div id="login-screen">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-badge">🌱</div>
+                <h1>Login Akun SPK-BIBIT</h1>
+                <p>Masuk untuk mengakses daftar penguji, uji tes bibit, dan hasil peringkat.</p>
+            </div>
+
+            <form id="formLogin">
+                <div class="form-group">
+                    <label>Nama Akun / Penguji</label>
+                    <input type="text" id="loginNama" placeholder="Contoh: Rina Sari" required>
+                </div>
+                <div class="form-group">
+                    <label>Password (Wajib tepat 8 angka)</label>
+                    <input type="password" id="loginPassword" inputmode="numeric" placeholder="Masukkan tepat 8 angka (cth: 12345678)" required>
+                </div>
+                <button type="submit" class="btn-primary btn-full">Masuk ke Dashboard</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SHELL UTAMA SETELAH LOGIN -->
+    <div id="app-shell">
+        <aside class="sidebar">
+            <div>
+                <div class="brand">
+                    <div class="brand-icon">🌱</div>
+                    <div>
+                        <h2>SPK-BIBIT</h2>
+                        <span>4 Slide Alur Pengujian</span>
+                    </div>
+                </div>
+                <ul class="nav-menu">
+                    <li class="nav-item active" onclick="bukaSlide('penguji', this)">1. Daftar Nama Penguji</li>
+                    <li class="nav-item" onclick="bukaSlide('ujites', this)">2. Uji Tes / Tambah Bibit</li>
+                    <li class="nav-item" onclick="bukaSlide('hasil', this)">3. Hasil Uji Tes & Peringkat Teratas</li>
+                </ul>
+            </div>
+
+            <div class="user-box">
+                <div><strong>Penguji Aktif:</strong> <span id="namaPengujiAktif">-</span></div>
+                <button class="btn-logout" onclick="keluarAkun()">Keluar Akun</button>
+            </div>
+        </aside>
+
+        <main class="main">
+
+            <!-- SLIDE 1 (SETELAH LOGIN): NAMA-NAMA YANG SUDAH MENGUJI -->
+            <section id="slide-penguji" class="slide active">
+                <div class="hero-banner">
+                    <div>
+                        <h1>Daftar Nama Penguji Bibit Unggul</h1>
+                        <p>Rekap penguji yang telah melakukan pengujian varietas tanaman pangan pada sistem SPK-BIBIT.</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>👥 Nama-Nama yang Sudah Menguji</h3>
+                        <button class="btn-secondary" onclick="bukaSlideByName('ujites')">Lanjut ke Uji Tes / Tambah Bibit →</button>
+                    </div>
+                    <div class="tester-grid" id="daftarPengujiGrid"></div>
+                </div>
+            </section>
+
+            <!-- SLIDE 2: UJI TES / MENCOBA MENAMBAHKAN BIBIT -->
+            <section id="slide-ujites" class="slide">
+                <div class="panel-header" style="margin-bottom: 18px;">
+                    <div>
+                        <h2 style="color: var(--primary); font-size: 22px;">🧪 Uji Tes & Tambah Kandidat Bibit</h2>
+                        <p style="color: var(--muted); font-size: 13.5px;">Masukkan data uji varietas baru untuk dihitung skor SAW dan diperingatkan.</p>
+                    </div>
+                    <button class="btn-secondary" onclick="bukaSlideByName('hasil')">Lihat Hasil & Peringkat Teratas →</button>
+                </div>
+
+                <div class="two-col">
+                    <div class="panel">
+                        <h3>➕ Form Uji Tes Bibit Baru</h3>
+                        <form id="formUjiBibit">
+                            <div class="form-group">
+                                <label>Kode Bibit</label>
+                                <input type="text" id="kodeBibit" placeholder="Contoh: BB-006" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Nama Varietas</label>
+                                <input type="text" id="namaVarietas" placeholder="Contoh: Inpari 42 Agritan" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Komoditas</label>
+                                <select id="jenisTanaman">
+                                    <option value="Padi">Padi</option>
+                                    <option value="Jagung">Jagung</option>
+                                    <option value="Kedelai">Kedelai</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Potensi Hasil (Ton/Ha) — Benefit</label>
+                                <input type="number" step="0.1" min="0.1" id="potensiHasil" placeholder="Contoh: 8.6" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Umur Panen (Hari) — Cost</label>
+                                <input type="number" min="1" id="umurPanen" placeholder="Contoh: 112" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Ketahanan Hama (1 - 5) — Benefit</label>
+                                <input type="number" min="1" max="5" id="ketahananHama" placeholder="1 s.d 5" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Harga Benih (Rp/Kg) — Cost</label>
+                                <input type="number" min="1" id="hargaBenih" placeholder="Contoh: 15000" required>
+                            </div>
+                            <button type="submit" class="btn-primary btn-full">Simpan Uji Tes & Hitung</button>
+                        </form>
+                    </div>
+
+                    <div class="panel">
+                        <h3>📋 Data Uji Tes Sementara</h3>
+                        <div style="overflow-x:auto;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Kode</th>
+                                        <th>Varietas</th>
+                                        <th>Komoditas</th>
+                                        <th>Penguji</th>
+                                        <th>Hasil</th>
+                                        <th>Umur</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabelUjiSementara"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 3 (SLIDE TERAKHIR): HASIL UJI TES DAN PERINGKAT TERATAS -->
+            <section id="slide-hasil" class="slide">
+                <div class="panel-header" style="margin-bottom: 18px;">
+                    <div>
+                        <h2 style="color: var(--primary); font-size: 22px;">🏆 Hasil Uji Tes & Peringkat Teratas</h2>
+                        <p style="color: var(--muted); font-size: 13.5px;">Peringkat terbaik varietas unggul berdasarkan perhitungan metode SAW.</p>
+                    </div>
+                    <button class="btn-secondary" onclick="bukaSlideByName('ujites')">← Tambah Uji Tes Lagi</button>
+                </div>
+
+                <div class="top-grid" id="kartuPeringkatTeratas"></div>
+
+                <div class="panel">
+                    <h3>📊 Rekap Lengkap Hasil Uji Tes & Peringkat</h3>
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Peringkat</th>
+                                    <th>Kode</th>
+                                    <th>Varietas</th>
+                                    <th>Komoditas</th>
+                                    <th>Diuji Oleh</th>
+                                    <th>Hasil (Ton/Ha)</th>
+                                    <th>Umur</th>
+                                    <th>Skor SAW</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelHasilAkhir"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        let pengujiAktif = '';
+
+        let daftarPenguji = [
+            {
+                nama: 'Budi Santoso',
+                peran: 'Peneliti Agronomi',
+                jumlahUji: 3,
+                foto: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80'
+            },
+            {
+                nama: 'Siti Rahmawati',
+                peran: 'Analis Benih Pangan',
+                jumlahUji: 2,
+                foto: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80'
+            },
+            {
+                nama: 'Dedi Kurniawan',
+                peran: 'Penyuluh Lapangan',
+                jumlahUji: 2,
+                foto: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80'
+            }
+        ];
+
+        let dataBibit = [
+            { kode: 'BB-001', nama: 'Inpari 32 HDB', jenis: 'Padi', penguji: 'Budi Santoso', hasil: 8.4, umur: 120, hama: 5, harga: 14500 },
+            { kode: 'BB-002', nama: 'Ciherang', jenis: 'Padi', penguji: 'Siti Rahmawati', hasil: 7.0, umur: 116, hama: 4, harga: 13000 },
+            { kode: 'BB-003', nama: 'Bisi 18', jenis: 'Jagung', penguji: 'Budi Santoso', hasil: 12.0, umur: 100, hama: 5, harga: 85000 },
+            { kode: 'BB-004', nama: 'Pertiwi 3', jenis: 'Jagung', penguji: 'Dedi Kurniawan', hasil: 11.2, umur: 103, hama: 4, harga: 78000 },
+            { kode: 'BB-005', nama: 'Anjasmoro', jenis: 'Kedelai', penguji: 'Siti Rahmawati', hasil: 2.3, umur: 85, hama: 4, harga: 18000 }
+        ];
+
+        // Validasi Login: password wajib tepat 8 angka (0-9)
+        document.getElementById('formLogin').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nama = document.getElementById('loginNama').value.trim();
+            const pass = document.getElementById('loginPassword').value.trim();
+
+            if (!/^\d{8}$/.test(pass)) {
+                alert('Password harus tepat 8 angka (tidak boleh kurang atau lebih dari 8 angka, dan hanya angka).');
+                return;
+            }
+
+            pengujiAktif = nama;
+            document.getElementById('namaPengujiAktif').textContent = pengujiAktif;
+
+            const sudahAda = daftarPenguji.some(p => p.nama.toLowerCase() === nama.toLowerCase());
+            if (!sudahAda) {
+                daftarPenguji.push({
+                    nama: nama,
+                    peran: 'Penguji Terverifikasi',
+                    jumlahUji: 0,
+                    foto: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80'
+                });
+            }
+
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app-shell').classList.add('visible');
+            renderSemua();
+        });
+
+        function keluarAkun() {
+            document.getElementById('formLogin').reset();
+            document.getElementById('app-shell').classList.remove('visible');
+            document.getElementById('login-screen').style.display = 'flex';
+        }
+
+        function bukaSlide(namaSlide, navEl) {
+            document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+            document.getElementById('slide-' + namaSlide).classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if (navEl) navEl.classList.add('active');
+        }
+
+        function bukaSlideByName(namaSlide) {
+            const indexMap = { penguji: 0, ujites: 1, hasil: 2 };
+            const navItems = document.querySelectorAll('.nav-item');
+            bukaSlide(namaSlide, navItems[indexMap[namaSlide]]);
+        }
+
+        function hitungSAW(list) {
+            if (list.length === 0) return [];
+            const maxHasil = Math.max(...list.map(b => b.hasil));
+            const minUmur  = Math.min(...list.map(b => b.umur));
+            const maxHama  = Math.max(...list.map(b => b.hama));
+            const minHarga = Math.min(...list.map(b => b.harga));
+
+            return list.map(b => {
+                const r1 = b.hasil / maxHasil;
+                const r2 = minUmur / b.umur;
+                const r3 = b.hama / maxHama;
+                const r4 = minHarga / b.harga;
+                const skor = (r1 * 0.35) + (r2 * 0.25) + (r3 * 0.25) + (r4 * 0.15);
+                return { ...b, skor: Number(skor.toFixed(4)) };
+            }).sort((a, b) => b.skor - a.skor);
+        }
+
+        document.getElementById('formUjiBibit').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const bibitBaru = {
+                kode: document.getElementById('kodeBibit').value.trim(),
+                nama: document.getElementById('namaVarietas').value.trim(),
+                jenis: document.getElementById('jenisTanaman').value,
+                penguji: pengujiAktif || 'Penguji',
+                hasil: parseFloat(document.getElementById('potensiHasil').value),
+                umur: parseInt(document.getElementById('umurPanen').value),
+                hama: parseInt(document.getElementById('ketahananHama').value),
+                harga: parseFloat(document.getElementById('hargaBenih').value)
+            };
+
+            dataBibit.push(bibitBaru);
+
+            const targetPenguji = daftarPenguji.find(p => p.nama === bibitBaru.penguji);
+            if (targetPenguji) {
+                targetPenguji.jumlahUji += 1;
+            }
+
+            this.reset();
+            renderSemua();
+            alert('Data uji tes berhasil ditambahkan! Anda bisa melihat peringkat teratas di slide Hasil Uji Tes.');
+        });
+
+        function renderPenguji() {
+            const grid = document.getElementById('daftarPengujiGrid');
+            grid.innerHTML = '';
+            daftarPenguji.forEach(p => {
+                grid.innerHTML += `
+                    <div class="tester-card">
+                        <img src="${p.foto}" alt="${p.nama}">
+                        <div>
+                            <h4>${p.nama}</h4>
+                            <p>${p.peran}</p>
+                            <p><strong>Total Uji Tes:</strong> ${p.jumlahUji} varietas</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderUjiSementara() {
+            const tbody = document.getElementById('tabelUjiSementara');
+            tbody.innerHTML = '';
+            dataBibit.forEach(b => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${b.kode}</td>
+                        <td><strong>${b.nama}</strong></td>
+                        <td>${b.jenis}</td>
+                        <td>${b.penguji}</td>
+                        <td>${b.hasil} Ton/Ha</td>
+                        <td>${b.umur} hr</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderHasilDanPeringkat() {
+            const ranked = hitungSAW(dataBibit);
+
+            const topContainer = document.getElementById('kartuPeringkatTeratas');
+            topContainer.innerHTML = '';
+            const gambarTop = [
+                'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80',
+                'https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=600&q=80',
+                'https://images.unsplash.com/photo-1599940824399-b87987ceb72a?auto=format&fit=crop&w=600&q=80'
+            ];
+
+            ranked.slice(0, 3).forEach((b, idx) => {
+                topContainer.innerHTML += `
+                    <div class="top-card">
+                        <img src="${gambarTop[idx % gambarTop.length]}" alt="${b.nama}">
+                        <div class="top-card-body">
+                            <span>PERINGKAT #${idx + 1} • SKOR ${b.skor.toFixed(4)}</span>
+                            <h4>${b.nama} (${b.jenis})</h4>
+                            <p>Hasil: ${b.hasil} Ton/Ha • Umur: ${b.umur} hari • Penguji: ${b.penguji}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            const tbody = document.getElementById('tabelHasilAkhir');
+            tbody.innerHTML = '';
+            ranked.forEach((b, idx) => {
+                const isTop = idx === 0;
+                tbody.innerHTML += `
+                    <tr>
+                        <td><span class="rank-badge ${isTop ? 'rank-1' : 'rank-other'}">#${idx + 1}</span></td>
+                        <td>${b.kode}</td>
+                        <td><strong>${b.nama}</strong></td>
+                        <td>${b.jenis}</td>
+                        <td>${b.penguji}</td>
+                        <td>${b.hasil}</td>
+                        <td>${b.umur} hr</td>
+                        <td><strong>${b.skor.toFixed(4)}</strong></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderSemua() {
+            renderPenguji();
+            renderUjiSementara();
+            renderHasilDanPeringkat();
+        }
+
+        renderSemua();
+    </script>
+</body>
+</html>
