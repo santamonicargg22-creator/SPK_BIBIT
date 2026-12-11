@@ -1,0 +1,11 @@
+build/
+dist/
+target/
+bin/
+out/
+*.class
+*.dat
+laporan_*.txt
+.DS_Store
+nbproject/private/
+.vscode/
